@@ -7,9 +7,9 @@ setup the defaults are:
 
 | Service | Local default |
 |---|---|
-| REST API | `http://127.0.0.1:3001` |
-| CloudLink (websocket) | `ws://127.0.0.1:3000/?v=1` |
-| Uploads | `http://127.0.0.1:3002` |
+| REST API | `https://meower-api.joshattic.us` |
+| CloudLink (websocket) | `wss://meower-cl.joshattic.us/?v=1` |
+| Uploads | `https://meower-uploads.joshattic.us:3002` |
 
 All examples in this documentation use `https://api.example.com` for the REST
 API and `https://uploads.example.com` for uploads — substitute your instance's
