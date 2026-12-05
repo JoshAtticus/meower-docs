@@ -9,7 +9,7 @@ setup the defaults are:
 |---|---|
 | REST API | `https://meower-api.joshattic.us` |
 | CloudLink (websocket) | `wss://meower-cl.joshattic.us/?v=1` |
-| Uploads | `https://meower-uploads.joshattic.us:3002` |
+| Uploads | `https://meower-uploads.joshattic.us` |
 
 All examples in this documentation use `https://api.example.com` for the REST
 API and `https://uploads.example.com` for uploads — substitute your instance's
