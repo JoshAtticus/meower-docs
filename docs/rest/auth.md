@@ -16,7 +16,7 @@ No auth required. Ratelimits: `login:i:<ip>` 50/900s; `login:u:<user>` 5/60s on
 failure.
 
 ```bash
-curl -X POST https://api.example.com/auth/login \
+curl -X POST https://meower-api.joshattic.us/auth/login \
   -H "Content-Type: application/json" \
   -d '{"username": "me", "password": "hunter2hunter2"}'
 ```
@@ -58,7 +58,7 @@ No auth required. `username` must match `[a-zA-Z0-9-_]{1,20}` (400 otherwise),
 secret, `captcha` is verified against hCaptcha.
 
 ```bash
-curl -X POST https://api.example.com/auth/register \
+curl -X POST https://meower-api.joshattic.us/auth/register \
   -H "Content-Type: application/json" \
   -d '{"username": "newuser", "password": "hunter2hunter2"}'
 ```

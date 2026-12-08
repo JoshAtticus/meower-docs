@@ -13,7 +13,7 @@ optional description. The token is shown **once** — copy it immediately.
 **API**:
 
 ```bash
-curl -X POST https://api.example.com/bots/ \
+curl -X POST https://meower-api.joshattic.us/bots/ \
   -H "Token: $YOUR_TOKEN" -H "Content-Type: application/json" \
   -d '{"name": "mybot", "description": "hello"}'
 # → {"error": false, "id": "mybot", "name": "mybot", "token": "BOT_TOKEN", …}
@@ -27,7 +27,7 @@ your account has one (API: `mfaRequired` / `invalidTOTPCode`).
 REST — send it as the `Token` header, same as a user token:
 
 ```bash
-curl https://api.example.com/me -H "Token: $BOT_TOKEN"
+curl https://meower-api.joshattic.us/me -H "Token: $BOT_TOKEN"
 ```
 
 CloudLink — `authpswd` with the token as `pswd`
@@ -54,8 +54,8 @@ Node 22+ has a global `WebSocket` (on 18–21 `npm i ws` and
 `import WebSocket from "ws"`).
 
 ```js
-const API = "http://127.0.0.1:3001";      // REST base
-const WS  = "ws://127.0.0.1:3000/?v=1";   // CloudLink
+const API = "https://meower-api.joshattic.us";      // REST base
+const WS  = "wss://meower-cl.joshattic.us/?v=1";   // CloudLink
 const BOT = "mybot";
 const TOKEN = "BOT_TOKEN";
 
@@ -84,7 +84,7 @@ ws.onmessage = async (ev) => {
 ```python
 import asyncio, json, requests, websockets
 
-API, WS_URL = "http://127.0.0.1:3001", "ws://127.0.0.1:3000/?v=1"
+API, WS_URL = "https://meower-api.joshattic.us", "wss://meower-cl.joshattic.us/?v=1"
 BOT, TOKEN = "mybot", "BOT_TOKEN"
 
 async def main():

@@ -20,6 +20,7 @@ const files = [
   "docs/rest/search.md",
   "docs/rest/explore.md",
   "docs/rest/emojis.md",
+  "docs/rest/embeds.md",
   "docs/rest/bots.md",
   "docs/rest/admin.md",
   "docs/cloudlink.md",

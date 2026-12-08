@@ -8,10 +8,10 @@ The documentation is generated from the server source code. Every endpoint, fiel
 
 ## Quick start
 
-Log in and grab a token (all examples use a placeholder base URL — see [Base URLs](docs/getting-started.md#base-urls)):
+Log in and grab a token (all examples use the public instance — see [Base URLs](docs/getting-started.md#base-urls)):
 
 ```bash
-curl -X POST https://api.example.com/auth/login \
+curl -X POST https://meower-api.joshattic.us/auth/login \
   -H "Content-Type: application/json" \
   -d '{"username": "me", "password": "hunter2hunter2"}'
 ```
@@ -23,13 +23,13 @@ curl -X POST https://api.example.com/auth/login \
 Read the latest home posts:
 
 ```bash
-curl https://api.example.com/home/ -H "Token: <session-token>"
+curl https://meower-api.joshattic.us/home/ -H "Token: <session-token>"
 ```
 
 Post to home:
 
 ```bash
-curl -X POST https://api.example.com/home/ \
+curl -X POST https://meower-api.joshattic.us/home/ \
   -H "Token: <session-token>" \
   -H "Content-Type: application/json" \
   -d '{"content": "Hello, Meower!"}'
@@ -57,10 +57,11 @@ Get realtime updates by connecting to CloudLink and authenticating with the same
 | Posts (anywhere) | [docs/rest/posts.md](docs/rest/posts.md) |
 | Users, profiles & relationships | [docs/rest/users.md](docs/rest/users.md) |
 | Chats (groups & DMs) | [docs/rest/chats.md](docs/rest/chats.md) |
-| Chat invites | [docs/rest/invites.md](docs/rest/invites.md) |
+| Chat invites & invite links | [docs/rest/invites.md](docs/rest/invites.md) |
 | Inbox | [docs/rest/inbox.md](docs/rest/inbox.md) |
 | Search | [docs/rest/search.md](docs/rest/search.md) |
 | Default emoji packs | [docs/rest/emojis.md](docs/rest/emojis.md) |
+| Link embeds | [docs/rest/embeds.md](docs/rest/embeds.md) |
 | Bot management | [docs/rest/bots.md](docs/rest/bots.md) |
 | Admin / moderation | [docs/rest/admin.md](docs/rest/admin.md) |
 
@@ -85,18 +86,16 @@ MIT © JoshAtticus 2026 — see [LICENSE](LICENSE).
 
 ## Base URLs
 
-Base URLs depend on the instance you are talking to. For a local development
-setup the defaults are:
+The public Meower2 instance runs at:
 
-| Service | Local default |
+| Service | URL |
 |---|---|
-| REST API | `http://127.0.0.1:3001` |
-| CloudLink (websocket) | `ws://127.0.0.1:3000/?v=1` |
-| Uploads | `http://127.0.0.1:3002` |
+| REST API | `https://meower-api.joshattic.us` |
+| CloudLink (websocket) | `wss://meower-cl.joshattic.us/?v=1` |
+| Uploads | `https://meower-uploads.joshattic.us` |
 
-All examples in this documentation use `https://api.example.com` for the REST
-API and `https://uploads.example.com` for uploads — substitute your instance's
-URLs.
+All examples in this documentation use these URLs; substitute your own
+instance's URLs if you are self-hosting.
 
 **API prefix:** the v0 blueprint is mounted at both `/` and `/v0`, so
 `POST /auth/login` and `POST /v0/auth/login` are the same endpoint. The docs
@@ -308,7 +307,7 @@ No auth required. Ratelimits: `login:i:<ip>` 50/900s; `login:u:<user>` 5/60s on
 failure.
 
 ```bash
-curl -X POST https://api.example.com/auth/login \
+curl -X POST https://meower-api.joshattic.us/auth/login \
   -H "Content-Type: application/json" \
   -d '{"username": "me", "password": "hunter2hunter2"}'
 ```
@@ -350,7 +349,7 @@ No auth required. `username` must match `[a-zA-Z0-9-_]{1,20}` (400 otherwise),
 secret, `captcha` is verified against hCaptcha.
 
 ```bash
-curl -X POST https://api.example.com/auth/register \
+curl -X POST https://meower-api.joshattic.us/auth/register \
   -H "Content-Type: application/json" \
   -d '{"username": "newuser", "password": "hunter2hunter2"}'
 ```
@@ -384,7 +383,7 @@ return `403 {"error": true, "type": "botsCannotDoThis"}` for bot accounts
 Your full account incl. config (see [Account object](../getting-started.md#account-object)).
 
 ```bash
-curl https://api.example.com/me -H "Token: $TOKEN"
+curl https://meower-api.joshattic.us/me -H "Token: $TOKEN"
 ```
 
 `200 {"error": false, …account + settings…}`
@@ -575,6 +574,35 @@ curl -X POST "$API/me/username" -H "Token: $TOKEN" -H "Content-Type: application
   -d '{"username": "NewName", "password": "hunter2hunter2"}'
 ```
 
+# Email — `/me/email`
+
+Email verification state and management. Some features (e.g. creating invite
+links) require a verified email.
+
+## `GET /me/email/`
+
+Auth required. `200 {"error": false, …}` with the account's email state
+(`email`, `email_verified`, …).
+
+## `PUT /me/email/`
+
+Set or change your email. Body: `{email, password}`. Sends a verification
+email to the new address (and a security notice to the old verified one when
+it changes). Errors: 401 `invalidCredentials`, 400 `invalidEmail`,
+403 `emailBlocked`, 409 `emailInUse`, 429 (5 per 600s). Bots cannot use this
+endpoint.
+
+## `POST /me/email/resend`
+
+Resend the verification email. Ratelimit 3 per 600s. Errors: 400 `noEmail` /
+`alreadyVerified`.
+
+## `POST /me/email/verify`
+
+Consume a verification token. Body: `{token}` — the token emailed to the
+user. No auth required (ratelimited per IP, 10 per 300s). Errors:
+400 `invalidToken`, 409 `emailInUse`.
+
 ---
 
 <!-- docs/rest/home.md -->
@@ -590,7 +618,7 @@ Paginated home posts, newest first. **Public** — anonymous callers always get
 page 1.
 
 ```bash
-curl https://api.example.com/home/
+curl https://meower-api.joshattic.us/home/
 ```
 
 ```json
@@ -825,7 +853,7 @@ Public profile — no auth required. See
 name (`""` when unset); embedded post `author` objects include it too.
 
 ```bash
-curl https://api.example.com/users/JoshAtticus/
+curl https://meower-api.joshattic.us/users/JoshAtticus/
 ```
 
 ## `GET /users/<username>/posts?page=n`
@@ -1146,6 +1174,45 @@ Decline an invite addressed to you, or revoke one. Revoking is allowed for
 the invitee, the inviter, or any member with `remove_members`. Emits
 `chat_invites_update`. `200 {"error": false}` · Errors: 403/404.
 
+# Invite links — `/invite-links`
+
+Shareable links that let anyone join a group chat. One link per chat
+(re-creating returns the existing code).
+
+## `POST /invite-links/chat/<chat_id>`
+
+Create (or fetch) the invite link for a group chat. Requires the
+`invite_members` permission; when invites are disabled only the owner or
+members with `toggle_invites` may. `200 {"error": false, "code": "<code>"}`.
+
+Errors: 401, 403 `accountBanned`/`chatBanned`/`invitesDisabled`/
+`missingPermission`, 404, 429.
+
+## `DELETE /invite-links/chat/<chat_id>`
+
+Revoke the chat's invite link(s). Same permissions as creating.
+`200 {"error": false}`.
+
+## `GET /invite-links/<code>`
+
+Preview a link — no auth required (auth adds `is_member`):
+
+```json
+{"error": false, "code": "…", "chat_id": "…", "nickname": "…", "icon": "",
+ "icon_color": "", "member_count": 12, "is_member": false, "invited_by": "…"}
+```
+
+404 when the link or chat doesn't exist, or invites are disabled.
+
+## `POST /invite-links/<code>/join`
+
+Join the chat. Auth required. `200` — the full chat object (also returned
+when already a member). Emits `create_chat` to you, `update_chat` to members,
+and a `Server` join message.
+
+Errors: 401, 403 `accountBanned`/`chatFull` (256 members)/`chatBanned` +
+`expires`, 404, 429.
+
 ---
 
 <!-- docs/rest/inbox.md -->
@@ -1272,6 +1339,28 @@ This is the static picker data — chat-scoped custom emojis/stickers live
 under [`/chats/<id>/emojis` and `/chats/<id>/stickers`](chats.md#emotes---chatschat_idemojisstickers)
 and are embedded in posts as `<:file-id>` (see
 [posts.md](posts.md#custom-emoji-in-content)).
+
+---
+
+<!-- docs/rest/embeds.md -->
+
+# Link embeds — `/embed`
+
+## `GET /embed?url=<url>`
+
+Auth required. Fetches a web page server-side and returns Open Graph /
+Twitter-card metadata for rendering a link preview:
+
+```json
+{"error": false, "url": "…", "title": "…", "description": "…",
+ "image": "https://…", "site_name": "…", "favicon": "https://…", "large": true}
+```
+
+- `url` — 8–2000 chars, must resolve to a public IP (internal addresses are
+  refused); at most 3 redirects and 512 KiB of HTML.
+- Results are cached: 6 h on success, 15 min on failure.
+- Ratelimit: 30 per 60s per user.
+- 404 `noPreview` when the page is unreachable or has no usable metadata.
 
 ---
 
@@ -1464,8 +1553,8 @@ Requires `Token` auth plus a non-zero `permissions` bitfield on the account
 
 # CloudLink realtime protocol
 
-CloudLink is the websocket API for live events. Local default:
-`ws://127.0.0.1:3000/?v=1`.
+CloudLink is the websocket API for live events. The public instance is at
+`wss://meower-cl.joshattic.us/?v=1`.
 
 ## Connecting & protocol version
 
@@ -1746,7 +1835,7 @@ optional description. The token is shown **once** — copy it immediately.
 **API**:
 
 ```bash
-curl -X POST https://api.example.com/bots/ \
+curl -X POST https://meower-api.joshattic.us/bots/ \
   -H "Token: $YOUR_TOKEN" -H "Content-Type: application/json" \
   -d '{"name": "mybot", "description": "hello"}'
 # → {"error": false, "id": "mybot", "name": "mybot", "token": "BOT_TOKEN", …}
@@ -1760,7 +1849,7 @@ your account has one (API: `mfaRequired` / `invalidTOTPCode`).
 REST — send it as the `Token` header, same as a user token:
 
 ```bash
-curl https://api.example.com/me -H "Token: $BOT_TOKEN"
+curl https://meower-api.joshattic.us/me -H "Token: $BOT_TOKEN"
 ```
 
 CloudLink — `authpswd` with the token as `pswd`
@@ -1787,8 +1876,8 @@ Node 22+ has a global `WebSocket` (on 18–21 `npm i ws` and
 `import WebSocket from "ws"`).
 
 ```js
-const API = "http://127.0.0.1:3001";      // REST base
-const WS  = "ws://127.0.0.1:3000/?v=1";   // CloudLink
+const API = "https://meower-api.joshattic.us";      // REST base
+const WS  = "wss://meower-cl.joshattic.us/?v=1";   // CloudLink
 const BOT = "mybot";
 const TOKEN = "BOT_TOKEN";
 
@@ -1817,7 +1906,7 @@ ws.onmessage = async (ev) => {
 ```python
 import asyncio, json, requests, websockets
 
-API, WS_URL = "http://127.0.0.1:3001", "ws://127.0.0.1:3000/?v=1"
+API, WS_URL = "https://meower-api.joshattic.us", "wss://meower-cl.joshattic.us/?v=1"
 BOT, TOKEN = "mybot", "BOT_TOKEN"
 
 async def main():
@@ -1845,7 +1934,7 @@ asyncio.run(main())
 
 The uploads service is a **separate Go service** (Chi router + MongoDB +
 MinIO object storage + ImageMagick), not part of the Quart REST server.
-Local default: `http://127.0.0.1:3002`.
+The public instance is at `https://meower-uploads.joshattic.us`.
 
 > Note: this is documented from the uploads service source in the workspace
 > (`uploads/router.go`, `uploads/file.go`, `uploads/user.go`) plus what the
@@ -1870,7 +1959,7 @@ header). The file id returned is then **referenced** in REST calls —
 `unableToClaim*` errors if the id doesn't exist in uploads).
 
 ```bash
-curl -X POST http://127.0.0.1:3002/icons \
+curl -X POST https://meower-uploads.joshattic.us/icons \
   -H "Authorization: $TOKEN" -F "file=@avatar.png"
 ```
 
