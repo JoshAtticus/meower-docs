@@ -6,10 +6,10 @@ The documentation is generated from the server source code. Every endpoint, fiel
 
 ## Quick start
 
-Log in and grab a token (all examples use a placeholder base URL — see [Base URLs](docs/getting-started.md#base-urls)):
+Log in and grab a token (all examples use the public instance — see [Base URLs](docs/getting-started.md#base-urls)):
 
 ```bash
-curl -X POST https://api.example.com/auth/login \
+curl -X POST https://meower-api.joshattic.us/auth/login \
   -H "Content-Type: application/json" \
   -d '{"username": "me", "password": "hunter2hunter2"}'
 ```
@@ -21,13 +21,13 @@ curl -X POST https://api.example.com/auth/login \
 Read the latest home posts:
 
 ```bash
-curl https://api.example.com/home/ -H "Token: <session-token>"
+curl https://meower-api.joshattic.us/home/ -H "Token: <session-token>"
 ```
 
 Post to home:
 
 ```bash
-curl -X POST https://api.example.com/home/ \
+curl -X POST https://meower-api.joshattic.us/home/ \
   -H "Token: <session-token>" \
   -H "Content-Type: application/json" \
   -d '{"content": "Hello, Meower!"}'
@@ -55,10 +55,11 @@ Get realtime updates by connecting to CloudLink and authenticating with the same
 | Posts (anywhere) | [docs/rest/posts.md](docs/rest/posts.md) |
 | Users, profiles & relationships | [docs/rest/users.md](docs/rest/users.md) |
 | Chats (groups & DMs) | [docs/rest/chats.md](docs/rest/chats.md) |
-| Chat invites | [docs/rest/invites.md](docs/rest/invites.md) |
+| Chat invites & invite links | [docs/rest/invites.md](docs/rest/invites.md) |
 | Inbox | [docs/rest/inbox.md](docs/rest/inbox.md) |
 | Search | [docs/rest/search.md](docs/rest/search.md) |
 | Default emoji packs | [docs/rest/emojis.md](docs/rest/emojis.md) |
+| Link embeds | [docs/rest/embeds.md](docs/rest/embeds.md) |
 | Bot management | [docs/rest/bots.md](docs/rest/bots.md) |
 | Admin / moderation | [docs/rest/admin.md](docs/rest/admin.md) |
 

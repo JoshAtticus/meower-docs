@@ -2,7 +2,7 @@
 
 The uploads service is a **separate Go service** (Chi router + MongoDB +
 MinIO object storage + ImageMagick), not part of the Quart REST server.
-Local default: `http://127.0.0.1:3002`.
+The public instance is at `https://meower-uploads.joshattic.us`.
 
 > Note: this is documented from the uploads service source in the workspace
 > (`uploads/router.go`, `uploads/file.go`, `uploads/user.go`) plus what the
@@ -27,7 +27,7 @@ header). The file id returned is then **referenced** in REST calls —
 `unableToClaim*` errors if the id doesn't exist in uploads).
 
 ```bash
-curl -X POST http://127.0.0.1:3002/icons \
+curl -X POST https://meower-uploads.joshattic.us/icons \
   -H "Authorization: $TOKEN" -F "file=@avatar.png"
 ```
 

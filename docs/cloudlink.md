@@ -1,7 +1,7 @@
 # CloudLink realtime protocol
 
-CloudLink is the websocket API for live events. Local default:
-`ws://127.0.0.1:3000/?v=1`.
+CloudLink is the websocket API for live events. The public instance is at
+`wss://meower-cl.joshattic.us/?v=1`.
 
 ## Connecting & protocol version
 

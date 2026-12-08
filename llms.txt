@@ -30,9 +30,10 @@ across tiers 0–4 (owner rank 5).
 - [Posts](docs/rest/posts.md): post object, replies, reactions, pins, reports
 - [Users](docs/rest/users.md): public profiles, relationships, DMs
 - [Chats](docs/rest/chats.md): groups, DMs, members, bans, invites, emotes, roles
-- [Invites](docs/rest/invites.md): chat invite lifecycle
+- [Invites](docs/rest/invites.md): chat invite lifecycle & invite links
 - [Inbox](docs/rest/inbox.md): inbox feed
 - [Search](docs/rest/search.md): home & user search
 - [Emojis](docs/rest/emojis.md): built-in emoji packs
+- [Embeds](docs/rest/embeds.md): link preview metadata
 - [Bots](docs/rest/bots.md): bot management endpoints
 - [Admin](docs/rest/admin.md): moderation endpoints and permissions

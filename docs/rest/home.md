@@ -9,7 +9,7 @@ Paginated home posts, newest first. **Public** — anonymous callers always get
 page 1.
 
 ```bash
-curl https://api.example.com/home/
+curl https://meower-api.joshattic.us/home/
 ```
 
 ```json

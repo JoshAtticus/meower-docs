@@ -9,7 +9,7 @@ return `403 {"error": true, "type": "botsCannotDoThis"}` for bot accounts
 Your full account incl. config (see [Account object](../getting-started.md#account-object)).
 
 ```bash
-curl https://api.example.com/me -H "Token: $TOKEN"
+curl https://meower-api.joshattic.us/me -H "Token: $TOKEN"
 ```
 
 `200 {"error": false, …account + settings…}`
@@ -199,3 +199,32 @@ Errors: `invalidCredentials` (401), `mfaRequired` (403), `invalidTOTPCode` (401)
 curl -X POST "$API/me/username" -H "Token: $TOKEN" -H "Content-Type: application/json" \
   -d '{"username": "NewName", "password": "hunter2hunter2"}'
 ```
+
+# Email — `/me/email`
+
+Email verification state and management. Some features (e.g. creating invite
+links) require a verified email.
+
+## `GET /me/email/`
+
+Auth required. `200 {"error": false, …}` with the account's email state
+(`email`, `email_verified`, …).
+
+## `PUT /me/email/`
+
+Set or change your email. Body: `{email, password}`. Sends a verification
+email to the new address (and a security notice to the old verified one when
+it changes). Errors: 401 `invalidCredentials`, 400 `invalidEmail`,
+403 `emailBlocked`, 409 `emailInUse`, 429 (5 per 600s). Bots cannot use this
+endpoint.
+
+## `POST /me/email/resend`
+
+Resend the verification email. Ratelimit 3 per 600s. Errors: 400 `noEmail` /
+`alreadyVerified`.
+
+## `POST /me/email/verify`
+
+Consume a verification token. Body: `{token}` — the token emailed to the
+user. No auth required (ratelimited per IP, 10 per 300s). Errors:
+400 `invalidToken`, 409 `emailInUse`.

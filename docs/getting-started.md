@@ -2,18 +2,16 @@
 
 ## Base URLs
 
-Base URLs depend on the instance you are talking to. For a local development
-setup the defaults are:
+The public Meower2 instance runs at:
 
-| Service | Local default |
+| Service | URL |
 |---|---|
 | REST API | `https://meower-api.joshattic.us` |
 | CloudLink (websocket) | `wss://meower-cl.joshattic.us/?v=1` |
 | Uploads | `https://meower-uploads.joshattic.us` |
 
-All examples in this documentation use `https://api.example.com` for the REST
-API and `https://uploads.example.com` for uploads — substitute your instance's
-URLs.
+All examples in this documentation use these URLs; substitute your own
+instance's URLs if you are self-hosting.
 
 **API prefix:** the v0 blueprint is mounted at both `/` and `/v0`, so
 `POST /auth/login` and `POST /v0/auth/login` are the same endpoint. The docs

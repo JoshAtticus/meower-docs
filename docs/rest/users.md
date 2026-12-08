@@ -11,7 +11,7 @@ Public profile — no auth required. See
 name (`""` when unset); embedded post `author` objects include it too.
 
 ```bash
-curl https://api.example.com/users/JoshAtticus/
+curl https://meower-api.joshattic.us/users/JoshAtticus/
 ```
 
 ## `GET /users/<username>/posts?page=n`
